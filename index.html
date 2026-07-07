@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>Bhati Shop</title>
+<meta name="theme-color" content="#185fa5" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Bhati Shop" />
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --blue: #185fa5;
+    --blue-light: #e6f1fb;
+    --green: #3b6d11;
+    --green-light: #eaf3de;
+    --red: #a32d2d;
+    --red-light: #fcebeb;
+    --border: #e2e2e0;
+    --text: #2c2c2a;
+    --muted: #6b6b66;
+    --bg: #f7f6f2;
+    --card: #ffffff;
+  }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 5.5rem;
+  }
+  header {
+    background: var(--blue);
+    color: #fff;
+    padding: 1rem 1.25rem;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  header h1 { font-size: 18px; margin: 0; font-weight: 600; }
+  header p { font-size: 12px; margin: 2px 0 0; opacity: 0.85; }
+  main { padding: 1rem; max-width: 480px; margin: 0 auto; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+  .summary .stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .summary .stat .label { font-size: 12px; color: var(--muted); }
+  .summary .stat .value { font-size: 20px; font-weight: 600; margin-top: 2px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+  }
+  .card h2 {
+    font-size: 15px;
+    margin: 0 0 12px;
+    font-weight: 600;
+  }
+  label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  input {
+    width: 100%;
+    height: 40px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0 10px;
+    font-size: 15px;
+    margin-bottom: 10px;
+    background: #fff;
+    color: var(--text);
+  }
+  input:focus { outline: none; border-color: var(--blue); }
+  .row2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .total-box {
+    background: var(--blue-light);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .total-box span:first-child { font-size: 13px; color: var(--muted); }
+  .total-box span:last-child { font-size: 20px; font-weight: 600; color: var(--blue); }
+  .due-preview { font-weight: 600; font-size: 15px; padding: 8px 0; }
+  button {
+    width: 100%;
+    height: 44px;
+    border-radius: 10px;
+    border: none;
+    background: var(--blue);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:active { opacity: 0.85; }
+  button.secondary {
+    background: #fff;
+    color: var(--blue);
+    border: 1px solid var(--border);
+  }
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .entry {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+  }
+  .entry-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 6px;
+  }
+  .entry-name { font-weight: 600; font-size: 14px; }
+  .entry-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .entry-actions { display: flex; gap: 6px; }
+  .icon-btn {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #fff;
+    font-size: 14px;
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 0;
+  }
+  .icon-btn.edit { color: var(--blue); }
+  .icon-btn.del { color: var(--red); }
+  .entry-mid, .entry-bottom {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+  }
+  .entry-mid { color: var(--muted); margin-bottom: 4px; }
+  .due-tag { font-weight: 600; }
+  .due-yes { color: var(--red); }
+  .due-no { color: var(--green); }
+  .empty {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    padding: 1.5rem 0;
+  }
+  .install-banner {
+    display: none;
+    background: var(--green-light);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 1rem;
+    font-size: 13px;
+    color: var(--green);
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .install-banner button {
+    width: auto;
+    height: 32px;
+    padding: 0 14px;
+    font-size: 13px;
+    background: var(--green);
+  }
+  .section-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .section-title p { margin: 0; font-weight: 600; font-size: 15px; }
+  .section-title span { font-size: 12px; color: var(--muted); }
+
+  nav.tabbar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: #fff;
+    border-top: 1px solid var(--border);
+    display: flex;
+    z-index: 20;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  nav.tabbar button {
+    flex: 1;
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    border-radius: 0;
+    height: 56px;
+    font-size: 12px;
+    font-weight: 500;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+  nav.tabbar button.active { color: var(--blue); }
+  nav.tabbar button .ic { font-size: 18px; }
+
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 30;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal-sheet {
+    background: var(--bg);
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 16px 16px 0 0;
+    padding: 1rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="header-title">Bhati Shop</h1>
+  <p>Track buyers, quantity, payments and dues</p>
+</header>
+
+<main>
+
+  <!-- PAGE 1: ADD ENTRY -->
+  <div class="page active" id="page-add">
+    <div class="install-banner" id="install-banner">
+      <span>Install this app on your phone for quick access.</span>
+      <button id="install-btn">Install</button>
+    </div>
+
+    <div class="summary">
+      <div class="stat">
+        <div class="label">Total collected</div>
+        <div class="value" id="sum-paid">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Total due</div>
+        <div class="value" id="sum-due" style="color: var(--red);">0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>New entry</h2>
+      <label for="f-name">Buyer name</label>
+      <input type="text" id="f-name" placeholder="e.g. Ramesh Kumar" />
+
+      <label for="f-phone">Phone number</label>
+      <input type="tel" id="f-phone" placeholder="e.g. 9876543210" />
+
+      <label for="f-date">Date</label>
+      <input type="date" id="f-date" />
+
+      <div class="row2">
+        <div>
+          <label for="f-qty">Quantity (litre)</label>
+          <input type="number" id="f-qty" placeholder="e.g. 2" step="0.5" min="0" />
+        </div>
+        <div>
+          <label for="f-rate">Price per litre</label>
+          <input type="number" id="f-rate" placeholder="e.g. 60" step="1" min="0" />
+        </div>
+      </div>
+
+      <div class="total-box">
+        <span>Total amount</span>
+        <span id="f-total">0</span>
+      </div>
+
+      <label for="f-paid">Paid</label>
+      <input type="number" id="f-paid" placeholder="0" step="1" min="0" />
+
+      <div class="due-preview">
+        Due: <span id="f-due">0</span>
+      </div>
+
+      <button id="btn-add">Add entry</button>
+    </div>
+  </div>
+
+  <!-- PAGE 1.5: FOLLOW (quick daily entry) -->
+  <div class="page" id="page-follow">
+    <div class="card">
+      <h2>Daily follow-up</h2>
+      <p style="font-size:12px; color:var(--muted); margin:-8px 0 14px;">
+        Quick entry for a regular customer. Rate is picked up automatically from their last record.
+      </p>
+
+      <label for="fl-name">Purchaser name</label>
+      <input type="text" id="fl-name" list="fl-name-list" placeholder="e.g. Ramesh Kumar" />
+      <datalist id="fl-name-list"></datalist>
+
+      <label for="fl-qty">Quantity (litre)</label>
+      <input type="number" id="fl-qty" placeholder="e.g. 2" step="0.5" min="0" />
+
+      <label>Date</label>
+      <div class="total-box" style="background: var(--surface-1, var(--blue-light));">
+        <span>Today</span>
+        <span id="fl-date-display">-</span>
+      </div>
+
+      <div class="total-box" id="fl-rate-box" style="display:none;">
+        <span>Rate in use</span>
+        <span id="fl-rate-display">0</span>
+      </div>
+
+      <button id="btn-follow-add">Add to records</button>
+      <p id="fl-msg" style="font-size:13px; text-align:center; margin: 10px 0 0; color: var(--green); display:none;"></p>
+    </div>
+  </div>
+
+  <!-- PAGE 2: RECORDS -->
+  <div class="page" id="page-records">
+    <div class="summary">
+      <div class="stat">
+        <div class="label">Total collected</div>
+        <div class="value" id="sum-paid-2">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Total due</div>
+        <div class="value" id="sum-due-2" style="color: var(--red);">0</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 1rem;">
+      <label for="f-search">Search by name or phone</label>
+      <input type="text" id="f-search" placeholder="e.g. Ramesh or 98765" style="margin-bottom: 0;" />
+    </div>
+
+    <div class="btn-row" style="margin-bottom: 1rem;">
+      <button id="view-all-btn" class="active">All entries</button>
+      <button id="view-customer-btn" class="secondary">By customer</button>
+    </div>
+
+    <div id="all-entries-view">
+      <div class="section-title">
+        <p>Entries</p>
+        <span id="entry-count">0 records</span>
+      </div>
+      <div id="entry-list"></div>
+      <p class="empty" id="empty-msg">No entries yet. Add your first sale on the Add page.</p>
+    </div>
+
+    <div id="customer-view" style="display: none;">
+      <div class="section-title">
+        <p>Customers</p>
+        <span id="customer-count">0 customers</span>
+      </div>
+      <div id="customer-list"></div>
+      <p class="empty" id="empty-msg-customer">No customers yet. Add your first sale on the Add page.</p>
+    </div>
+  </div>
+
+</main>
+
+<!-- CUSTOMER DETAIL MODAL -->
+<div class="modal-overlay" id="customer-detail-overlay">
+  <div class="modal-sheet">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px;">
+      <div>
+        <h2 style="font-size:15px; font-weight:600; margin:0;" id="cd-name">Buyer</h2>
+        <p style="font-size:12px; color:var(--muted); margin:2px 0 0;" id="cd-phone"></p>
+      </div>
+      <button class="icon-btn" id="cd-close" aria-label="Close" style="width:32px;height:32px;">✕</button>
+    </div>
+
+    <div class="summary">
+      <div class="stat">
+        <div class="label">Total paid</div>
+        <div class="value" id="cd-paid">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Total due</div>
+        <div class="value" id="cd-due" style="color: var(--red);">0</div>
+      </div>
+    </div>
+
+    <p style="font-size:13px; font-weight:600; color:var(--muted); margin: 0 0 8px;">Date-wise entries</p>
+    <div id="customer-entry-list"></div>
+  </div>
+</div>
+
+<nav class="tabbar">
+  <button id="tab-add" class="active" data-page="page-add">
+    <span class="ic">＋</span>
+    <span>Add entry</span>
+  </button>
+  <button id="tab-follow" data-page="page-follow">
+    <span class="ic">↻</span>
+    <span>Follow</span>
+  </button>
+  <button id="tab-records" data-page="page-records">
+    <span class="ic">☰</span>
+    <span>Records</span>
+  </button>
+</nav>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="edit-overlay">
+  <div class="modal-sheet">
+    <h2 style="font-size:15px; font-weight:600; margin:0 0 12px;">Edit entry</h2>
+
+    <label for="e-name">Buyer name</label>
+    <input type="text" id="e-name" />
+
+    <label for="e-phone">Phone number</label>
+    <input type="tel" id="e-phone" />
+
+    <label for="e-date">Date</label>
+    <input type="date" id="e-date" />
+
+    <div class="row2">
+      <div>
+        <label for="e-qty">Quantity (litre)</label>
+        <input type="number" id="e-qty" step="0.5" min="0" />
+      </div>
+      <div>
+        <label for="e-rate">Price per litre</label>
+        <input type="number" id="e-rate" step="1" min="0" />
+      </div>
+    </div>
+
+    <div class="total-box">
+      <span>Total amount</span>
+      <span id="e-total">0</span>
+    </div>
+
+    <label for="e-paid">Paid</label>
+    <input type="number" id="e-paid" step="1" min="0" />
+
+    <div class="due-preview">
+      Due: <span id="e-due">0</span>
+    </div>
+
+    <div class="btn-row">
+      <button class="secondary" id="e-cancel">Cancel</button>
+      <button id="e-save">Save changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "milk-register-entries-v1";
+
+// --- Add page elements ---
+const nameEl = document.getElementById('f-name');
+const phoneEl = document.getElementById('f-phone');
+const dateEl = document.getElementById('f-date');
+const qtyEl = document.getElementById('f-qty');
+const rateEl = document.getElementById('f-rate');
+const totalEl = document.getElementById('f-total');
+const paidEl = document.getElementById('f-paid');
+const dueEl = document.getElementById('f-due');
+
+// --- Records page elements ---
+const listEl = document.getElementById('entry-list');
+const emptyMsg = document.getElementById('empty-msg');
+const countEl = document.getElementById('entry-count');
+const sumPaidEl = document.getElementById('sum-paid');
+const sumDueEl = document.getElementById('sum-due');
+const sumPaidEl2 = document.getElementById('sum-paid-2');
+const sumDueEl2 = document.getElementById('sum-due-2');
+const searchEl = document.getElementById('f-search');
+
+const allEntriesView = document.getElementById('all-entries-view');
+const customerView = document.getElementById('customer-view');
+const viewAllBtn = document.getElementById('view-all-btn');
+const viewCustomerBtn = document.getElementById('view-customer-btn');
+const customerListEl = document.getElementById('customer-list');
+const customerCountEl = document.getElementById('customer-count');
+const emptyMsgCustomer = document.getElementById('empty-msg-customer');
+
+const customerDetailOverlay = document.getElementById('customer-detail-overlay');
+const cdNameEl = document.getElementById('cd-name');
+const cdPhoneEl = document.getElementById('cd-phone');
+const cdPaidEl = document.getElementById('cd-paid');
+const cdDueEl = document.getElementById('cd-due');
+const customerEntryListEl = document.getElementById('customer-entry-list');
+let openCustomerKey = null;
+
+// --- Edit modal elements ---
+const editOverlay = document.getElementById('edit-overlay');
+const eName = document.getElementById('e-name');
+const ePhone = document.getElementById('e-phone');
+const eDate = document.getElementById('e-date');
+const eQty = document.getElementById('e-qty');
+const eRate = document.getElementById('e-rate');
+const eTotal = document.getElementById('e-total');
+const ePaid = document.getElementById('e-paid');
+const eDue = document.getElementById('e-due');
+let editingId = null;
+
+const todayStr = new Date().toISOString().slice(0,10);
+dateEl.value = todayStr;
+
+let entries = [];
+
+function round(n) {
+  return Math.round((n + Number.EPSILON) * 100) / 100;
+}
+function fmt(n) {
+  return round(n).toLocaleString();
+}
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// --- Tab navigation ---
+const tabAdd = document.getElementById('tab-add');
+const tabFollow = document.getElementById('tab-follow');
+const tabRecords = document.getElementById('tab-records');
+const pageAdd = document.getElementById('page-add');
+const pageFollow = document.getElementById('page-follow');
+const pageRecords = document.getElementById('page-records');
+
+const flNameEl = document.getElementById('fl-name');
+const flNameList = document.getElementById('fl-name-list');
+const flQtyEl = document.getElementById('fl-qty');
+const flDateDisplay = document.getElementById('fl-date-display');
+const flRateBox = document.getElementById('fl-rate-box');
+const flRateDisplay = document.getElementById('fl-rate-display');
+const flMsg = document.getElementById('fl-msg');
+
+const pageTabMap = { 'page-add': tabAdd, 'page-follow': tabFollow, 'page-records': tabRecords };
+
+function showPage(pageId) {
+  [pageAdd, pageFollow, pageRecords].forEach(p => p.classList.remove('active'));
+  document.getElementById(pageId).classList.add('active');
+  [tabAdd, tabFollow, tabRecords].forEach(t => t.classList.remove('active'));
+  pageTabMap[pageId].classList.add('active');
+  if (pageId === 'page-records') refreshAll();
+  if (pageId === 'page-follow') prepFollowPage();
+}
+tabAdd.addEventListener('click', () => showPage('page-add'));
+tabFollow.addEventListener('click', () => showPage('page-follow'));
+tabRecords.addEventListener('click', () => showPage('page-records'));
+
+// --- Add form live calc ---
+function updateFormCalc() {
+  const qty = parseFloat(qtyEl.value) || 0;
+  const rate = parseFloat(rateEl.value) || 0;
+  const paid = parseFloat(paidEl.value) || 0;
+  const total = round(qty * rate);
+  const due = round(total - paid);
+  totalEl.textContent = fmt(total);
+  dueEl.textContent = fmt(due);
+  dueEl.style.color = due > 0 ? 'var(--red)' : 'var(--green)';
+}
+[qtyEl, rateEl, paidEl].forEach(el => el.addEventListener('input', updateFormCalc));
+updateFormCalc();
+
+// --- Edit form live calc ---
+function updateEditCalc() {
+  const qty = parseFloat(eQty.value) || 0;
+  const rate = parseFloat(eRate.value) || 0;
+  const paid = parseFloat(ePaid.value) || 0;
+  const total = round(qty * rate);
+  const due = round(total - paid);
+  eTotal.textContent = fmt(total);
+  eDue.textContent = fmt(due);
+  eDue.style.color = due > 0 ? 'var(--red)' : 'var(--green)';
+}
+[eQty, eRate, ePaid].forEach(el => el.addEventListener('input', updateEditCalc));
+
+// --- Storage ---
+function saveEntries() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+  } catch (err) {
+    console.error("Could not save entries", err);
+  }
+}
+function loadEntries() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    entries = raw ? JSON.parse(raw) : [];
+  } catch (err) {
+    entries = [];
+  }
+}
+
+function getFilteredEntries() {
+  const q = searchEl.value.trim().toLowerCase();
+  if (!q) return entries;
+  return entries.filter(e =>
+    (e.name || '').toLowerCase().includes(q) ||
+    (e.phone || '').toLowerCase().includes(q)
+  );
+}
+
+function renderList() {
+  listEl.innerHTML = '';
+
+  let totalPaid = 0, totalDue = 0;
+  entries.forEach(e => {
+    totalPaid += e.paid;
+    totalDue += round(e.total - e.paid);
+  });
+  sumPaidEl.textContent = fmt(totalPaid);
+  sumDueEl.textContent = fmt(totalDue);
+  sumPaidEl2.textContent = fmt(totalPaid);
+  sumDueEl2.textContent = fmt(totalDue);
+
+  const filtered = getFilteredEntries();
+  const isSearching = searchEl.value.trim().length > 0;
+
+  countEl.textContent = isSearching
+    ? filtered.length + ' of ' + entries.length + ' records'
+    : entries.length + (entries.length === 1 ? ' record' : ' records');
+
+  emptyMsg.style.display = filtered.length ? 'none' : 'block';
+  emptyMsg.textContent = isSearching
+    ? 'No matching entries found.'
+    : 'No entries yet. Add your first sale on the Add page.';
+
+  filtered.slice().reverse().forEach((e) => {
+    const due = round(e.total - e.paid);
+
+    const card = document.createElement('div');
+    card.className = 'entry';
+    card.innerHTML = `
+      <div class="entry-top">
+        <div>
+          <div class="entry-name">${escapeHtml(e.name || 'Unnamed')}</div>
+          <div class="entry-sub">${escapeHtml(e.phone || 'No phone')} · ${e.date}</div>
+        </div>
+        <div class="entry-actions">
+          <button class="icon-btn edit" data-id="${e.id}" aria-label="Edit entry">✎</button>
+          <button class="icon-btn del" data-id="${e.id}" aria-label="Delete entry">✕</button>
+        </div>
+      </div>
+      <div class="entry-mid">
+        <span>${e.qty} L × ${e.rate}</span>
+        <span style="color: var(--text); font-weight: 600;">${fmt(e.total)}</span>
+      </div>
+      <div class="entry-bottom">
+        <span>Paid: ${fmt(e.paid)}</span>
+        <span class="due-tag ${due > 0 ? 'due-yes' : 'due-no'}">Due: ${fmt(due)}</span>
+      </div>
+    `;
+    listEl.appendChild(card);
+  });
+
+  document.querySelectorAll('.icon-btn.del').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-id');
+      entries = entries.filter(e => e.id !== id);
+      saveEntries();
+      refreshAll();
+    });
+  });
+
+  document.querySelectorAll('.icon-btn.edit').forEach(btn => {
+    btn.addEventListener('click', () => {
+      openEditModal(btn.getAttribute('data-id'));
+    });
+  });
+}
+
+function customerKey(e) {
+  const phone = (e.phone || '').trim();
+  if (phone) return 'p:' + phone;
+  return 'n:' + (e.name || '').trim().toLowerCase();
+}
+
+function groupByCustomer(list) {
+  const groups = {};
+  list.forEach(e => {
+    const key = customerKey(e);
+    if (!groups[key]) {
+      groups[key] = { key, name: e.name, phone: e.phone, entries: [] };
+    }
+    groups[key].entries.push(e);
+    // Prefer the most recently entered name/phone for display
+    groups[key].name = e.name || groups[key].name;
+    groups[key].phone = e.phone || groups[key].phone;
+  });
+  return Object.values(groups);
+}
+
+function renderCustomerList() {
+  customerListEl.innerHTML = '';
+  const filtered = getFilteredEntries();
+  const groups = groupByCustomer(filtered).sort((a, b) =>
+    (a.name || '').localeCompare(b.name || '')
+  );
+
+  customerCountEl.textContent = groups.length + (groups.length === 1 ? ' customer' : ' customers');
+  emptyMsgCustomer.style.display = groups.length ? 'none' : 'block';
+
+  groups.forEach(g => {
+    let paid = 0, due = 0, litres = 0;
+    g.entries.forEach(e => {
+      paid += e.paid;
+      due += round(e.total - e.paid);
+      litres += e.qty;
+    });
+    const card = document.createElement('div');
+    card.className = 'entry';
+    card.style.cursor = 'pointer';
+    card.innerHTML = `
+      <div class="entry-top">
+        <div>
+          <div class="entry-name">${escapeHtml(g.name || 'Unnamed')}</div>
+          <div class="entry-sub">${escapeHtml(g.phone || 'No phone')} · ${g.entries.length} ${g.entries.length === 1 ? 'entry' : 'entries'}</div>
+        </div>
+      </div>
+      <div class="entry-mid">
+        <span>Total milk: ${fmt(litres)} L</span>
+        <span style="color: var(--text); font-weight: 600;">Paid: ${fmt(paid)}</span>
+      </div>
+      <div class="entry-bottom">
+        <span></span>
+        <span class="due-tag ${due > 0 ? 'due-yes' : 'due-no'}">Due: ${fmt(due)}</span>
+      </div>
+    `;
+    card.addEventListener('click', () => openCustomerDetail(g.key));
+    customerListEl.appendChild(card);
+  });
+}
+
+function openCustomerDetail(key) {
+  openCustomerKey = key;
+  renderCustomerDetail();
+  customerDetailOverlay.classList.add('active');
+}
+function closeCustomerDetail() {
+  customerDetailOverlay.classList.remove('active');
+  openCustomerKey = null;
+}
+document.getElementById('cd-close').addEventListener('click', closeCustomerDetail);
+customerDetailOverlay.addEventListener('click', (ev) => {
+  if (ev.target === customerDetailOverlay) closeCustomerDetail();
+});
+
+function renderCustomerDetail() {
+  if (!openCustomerKey) return;
+  const groups = groupByCustomer(entries);
+  const g = groups.find(x => x.key === openCustomerKey);
+  if (!g) { closeCustomerDetail(); return; }
+
+  cdNameEl.textContent = g.name || 'Unnamed';
+  cdPhoneEl.textContent = g.phone || 'No phone';
+
+  let paid = 0, due = 0;
+  g.entries.forEach(e => {
+    paid += e.paid;
+    due += round(e.total - e.paid);
+  });
+  cdPaidEl.textContent = fmt(paid);
+  cdDueEl.textContent = fmt(due);
+
+  const sorted = g.entries.slice().sort((a, b) => a.date.localeCompare(b.date));
+  customerEntryListEl.innerHTML = '';
+  sorted.reverse().forEach(e => {
+    const entryDue = round(e.total - e.paid);
+    const row = document.createElement('div');
+    row.className = 'entry';
+    row.innerHTML = `
+      <div class="entry-top">
+        <div>
+          <div class="entry-name">${e.date}</div>
+        </div>
+        <div class="entry-actions">
+          <button class="icon-btn edit" data-id="${e.id}" aria-label="Edit entry">✎</button>
+          <button class="icon-btn del" data-id="${e.id}" aria-label="Delete entry">✕</button>
+        </div>
+      </div>
+      <div class="entry-mid">
+        <span>${e.qty} L × ${e.rate}</span>
+        <span style="color: var(--text); font-weight: 600;">${fmt(e.total)}</span>
+      </div>
+      <div class="entry-bottom">
+        <span>Paid: ${fmt(e.paid)}</span>
+        <span class="due-tag ${entryDue > 0 ? 'due-yes' : 'due-no'}">Due: ${fmt(entryDue)}</span>
+      </div>
+    `;
+    customerEntryListEl.appendChild(row);
+  });
+
+  customerEntryListEl.querySelectorAll('.icon-btn.del').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-id');
+      entries = entries.filter(e => e.id !== id);
+      saveEntries();
+      refreshAll();
+    });
+  });
+  customerEntryListEl.querySelectorAll('.icon-btn.edit').forEach(btn => {
+    btn.addEventListener('click', () => {
+      openEditModal(btn.getAttribute('data-id'));
+    });
+  });
+}
+
+function refreshAll() {
+  renderList();
+  renderCustomerList();
+  if (openCustomerKey) renderCustomerDetail();
+}
+
+function setViewMode(mode) {
+  const isAll = mode === 'all';
+  allEntriesView.style.display = isAll ? 'block' : 'none';
+  customerView.style.display = isAll ? 'none' : 'block';
+  viewAllBtn.classList.toggle('secondary', !isAll);
+  viewCustomerBtn.classList.toggle('secondary', isAll);
+  if (!isAll) renderCustomerList();
+}
+viewAllBtn.addEventListener('click', () => setViewMode('all'));
+viewCustomerBtn.addEventListener('click', () => setViewMode('customer'));
+
+
+function openEditModal(id) {
+  const entry = entries.find(e => e.id === id);
+  if (!entry) return;
+  editingId = id;
+  eName.value = entry.name;
+  ePhone.value = entry.phone;
+  eDate.value = entry.date;
+  eQty.value = entry.qty;
+  eRate.value = entry.rate;
+  ePaid.value = entry.paid;
+  updateEditCalc();
+  editOverlay.classList.add('active');
+}
+function closeEditModal() {
+  editOverlay.classList.remove('active');
+  editingId = null;
+}
+document.getElementById('e-cancel').addEventListener('click', closeEditModal);
+editOverlay.addEventListener('click', (ev) => {
+  if (ev.target === editOverlay) closeEditModal();
+});
+document.getElementById('e-save').addEventListener('click', () => {
+  if (!editingId) return;
+  const qty = parseFloat(eQty.value) || 0;
+  const rate = parseFloat(eRate.value) || 0;
+  const paid = parseFloat(ePaid.value) || 0;
+
+  let hasError = false;
+  [eName, eQty, eRate].forEach(el => el.style.borderColor = 'var(--border)');
+  if (!eName.value.trim()) { eName.style.borderColor = 'var(--red)'; hasError = true; }
+  if (qty <= 0) { eQty.style.borderColor = 'var(--red)'; hasError = true; }
+  if (rate <= 0) { eRate.style.borderColor = 'var(--red)'; hasError = true; }
+  if (hasError) return;
+
+  const idx = entries.findIndex(e => e.id === editingId);
+  if (idx > -1) {
+    entries[idx] = {
+      ...entries[idx],
+      name: eName.value.trim(),
+      phone: ePhone.value.trim(),
+      date: eDate.value || entries[idx].date,
+      qty, rate, total: round(qty * rate), paid,
+    };
+    saveEntries();
+  }
+  closeEditModal();
+  refreshAll();
+});
+
+// --- Add entry ---
+document.getElementById('btn-add').addEventListener('click', () => {
+  const qty = parseFloat(qtyEl.value) || 0;
+  const rate = parseFloat(rateEl.value) || 0;
+  const paid = parseFloat(paidEl.value) || 0;
+  const total = round(qty * rate);
+
+  let hasError = false;
+  [nameEl, qtyEl, rateEl].forEach(el => el.style.borderColor = 'var(--border)');
+  if (!nameEl.value.trim()) { nameEl.style.borderColor = 'var(--red)'; hasError = true; }
+  if (qty <= 0) { qtyEl.style.borderColor = 'var(--red)'; hasError = true; }
+  if (rate <= 0) { rateEl.style.borderColor = 'var(--red)'; hasError = true; }
+  if (hasError) return;
+
+  const entry = {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2,7),
+    name: nameEl.value.trim(),
+    phone: phoneEl.value.trim(),
+    date: dateEl.value || todayStr,
+    qty, rate, total, paid,
+  };
+  entries.push(entry);
+  saveEntries();
+
+  nameEl.value = '';
+  phoneEl.value = '';
+  qtyEl.value = '';
+  rateEl.value = '';
+  paidEl.value = '';
+  dateEl.value = todayStr;
+  updateFormCalc();
+  refreshAll();
+});
+
+searchEl.addEventListener('input', refreshAll);
+
+// --- Follow page (quick daily entry) ---
+function findLastEntryForName(name) {
+  const q = name.trim().toLowerCase();
+  if (!q) return null;
+  const matches = entries.filter(e => (e.name || '').trim().toLowerCase() === q);
+  if (!matches.length) return null;
+  return matches.slice().sort((a, b) => a.date.localeCompare(b.date)).pop();
+}
+
+function updateFollowNameList() {
+  const names = Array.from(new Set(entries.map(e => (e.name || '').trim()).filter(Boolean)));
+  flNameList.innerHTML = names.map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
+}
+
+function updateFollowRatePreview() {
+  const last = findLastEntryForName(flNameEl.value);
+  if (last) {
+    flRateBox.style.display = 'flex';
+    flRateDisplay.textContent = fmt(last.rate) + ' / litre';
+  } else {
+    flRateBox.style.display = 'none';
+  }
+}
+flNameEl.addEventListener('input', updateFollowRatePreview);
+
+function prepFollowPage() {
+  updateFollowNameList();
+  flDateDisplay.textContent = todayStr;
+  updateFollowRatePreview();
+  flMsg.style.display = 'none';
+}
+
+document.getElementById('btn-follow-add').addEventListener('click', () => {
+  const name = flNameEl.value.trim();
+  const qty = parseFloat(flQtyEl.value) || 0;
+
+  flNameEl.style.borderColor = 'var(--border)';
+  flQtyEl.style.borderColor = 'var(--border)';
+  let hasError = false;
+  if (!name) { flNameEl.style.borderColor = 'var(--red)'; hasError = true; }
+  if (qty <= 0) { flQtyEl.style.borderColor = 'var(--red)'; hasError = true; }
+  if (hasError) return;
+
+  const last = findLastEntryForName(name);
+  const rate = last ? last.rate : 0;
+  const phone = last ? last.phone : '';
+  const total = round(qty * rate);
+
+  const entry = {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2,7),
+    name, phone,
+    date: todayStr,
+    qty, rate, total, paid: 0,
+  };
+  entries.push(entry);
+  saveEntries();
+
+  flQtyEl.value = '';
+  updateFollowRatePreview();
+  refreshAll();
+
+  flMsg.textContent = rate > 0
+    ? `Added: ${qty} L for ${name} (due ${fmt(total)}).`
+    : `Added: ${qty} L for ${name}. No rate on file yet — set it by editing this entry in Records.`;
+  flMsg.style.color = rate > 0 ? 'var(--green)' : 'var(--red)';
+  flMsg.style.display = 'block';
+});
+
+loadEntries();
+refreshAll();
+
+// --- PWA install prompt handling ---
+let deferredPrompt;
+const installBanner = document.getElementById('install-banner');
+const installBtn = document.getElementById('install-btn');
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  installBanner.style.display = 'flex';
+});
+
+installBtn.addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  installBanner.style.display = 'none';
+});
+
+window.addEventListener('appinstalled', () => {
+  installBanner.style.display = 'none';
+});
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('service-worker.js').catch(err => {
+      console.error('Service worker registration failed', err);
+    });
+  });
+}
+</script>
+
+</body>
+</html>
